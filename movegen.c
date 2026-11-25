@@ -5825,30 +5825,55 @@ unsigned long long allWhiteMovePerft (
     }
   } else
   {
+    unsigned long long num_reuse_moves = 0;
+    if (0 != next_ply_is_last)
+    {
+      if (!attack_helper.in_check)
+      {
+        num_reuse_moves = penultimatePlyMoveCountReuseSetup (quiet_move_mask,
+                                                &move_adjust,
+                                                MOVE_WHITE, en_passant_eligible_pawn,
+                                                piece, castle_eligibility,
+                                                mover_pieces_mask, opponent_pieces_mask,
+                                                def_piece_complement);
+      } else
+      {
+        /* When in check there are no quiet moves.
+        */           
+        memset (quiet_move_mask, 0xff, sizeof(quiet_move_mask));
+      }              
+    }                
+
     num_moves += whiteKingSquaresFind(king_mask, king_position, attack_helper.move_candidate_mask,
                      piece, 0,
                      castle_eligibility, 0, depth, 
                      mover_pieces_mask, opponent_pieces_mask, next_ply_is_last,
                      king_attack_mask,
-                     def_piece_complement, 0, ~0LLU, 0);
+                     def_piece_complement, 
+                     num_reuse_moves, quiet_move_mask[S_KING], move_adjust);
 
     num_moves += allWhitePawnSquaresFind(piece, 0,
                                   en_passant_eligible_pawn, king_position,
                                   0, attack_helper.in_check, attack_helper.pin,
                                   castle_eligibility, depth,
                                   mover_pieces_mask, opponent_pieces_mask, next_ply_is_last,
-                                  def_piece_complement, 0, ~0LLU, 0);
+                                  def_piece_complement,
+                                  num_reuse_moves, quiet_move_mask[S_PAWN], move_adjust);
     num_moves += allKnightSquaresFind(MOVE_WHITE, piece, 0, king_position,
                                       0, attack_helper.in_check, attack_helper.pin, attack_helper.move_test_needed,
                                       castle_eligibility, depth,
                                       mover_pieces_mask, opponent_pieces_mask, next_ply_is_last,
-                                      def_piece_complement, 0, ~0LLU, 0);
+                                      def_piece_complement,
+                                      num_reuse_moves, quiet_move_mask[S_KNIGHT], move_adjust);
     num_moves += allBishopRookQueenSquaresFind(MOVE_WHITE, piece,
                            0, king_position, 0, attack_helper.in_check, attack_helper.pin, attack_helper.move_test_needed,
                            castle_eligibility, depth,
                            mover_pieces_mask, opponent_pieces_mask, next_ply_is_last,
                            def_piece_complement,
-                           0, ~0LLU, ~0LLU, ~0LLU, 0);
+                           num_reuse_moves, 
+                           quiet_move_mask[S_BISHOP],
+                           quiet_move_mask[S_ROOK],
+                           quiet_move_mask[S_QUEEN], move_adjust);
   }
 
 
