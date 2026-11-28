@@ -3266,7 +3266,7 @@ void brdDbFenGenerate (void)
       const brdCtrlInfo_t position_info = db_entry.brd_info.brd_info;
 
       brdutilBrdToFenConvert (&brd, &position_info, fen);
-      strncat (fen, "\n", 1);
+      strncat (fen, "\n", sizeof(fen) - strlen(fen) - 1);
 
       const unsigned int size = (unsigned int) strlen (fen);
 
