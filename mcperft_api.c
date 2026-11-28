@@ -43,12 +43,25 @@ void mcperftInit(void)
 ** Generate the board database for the tandard starting position.
 **
 ********************************************************************/
-unsigned int mcperftBoardDbGenerate (unsigned int ply_depth)
+unsigned int mcperftBoardDbGenerate (const unsigned int ply_depth,
+                                     const char *const fen_position)
 {
+  char fen[1024] = {};
+
   brd_t brd;
   brdCtrlInfo_t info;
 
-  brdutilStartPositionCreate(&brd, &info);
+  if (0 == fen_position)
+  {
+    brdutilStartPositionCreate(&brd, &info);
+    brdutilBrdToFenConvert (&brd, &info, fen);
+  } else
+  {
+    strncpy (fen, fen_position, sizeof(fen) - 1);
+    brdutilFenToBrdConvert (fen, &brd, &info);
+  }
+
+  printf ("%s\n\n", fen);
   brdutilBoardPrint (&brd);
 
   brdDbGenerate (ply_depth, &brd, &info);
@@ -64,7 +77,7 @@ unsigned int mcperftBoardDbGenerate (unsigned int ply_depth)
 **  Position Status
 **
 ********************************************************************/
-void mcperftCount (const char *workload_file)
+void mcperftCount (const char *const workload_file)
 {
   printf ("Performing deep search for positions in workload file:%s\n", 
                     workload_file);
@@ -125,7 +138,7 @@ void mcperftCountSetup (const unsigned int depth,
 **  None
 **
 ********************************************************************/
-void mcperftAggregate (const char *work_directory)
+void mcperftAggregate (const char *const work_directory)
 {
   constexpr unsigned _BitInt(128) known_perft_results[16] = 
   {
@@ -150,24 +163,27 @@ void mcperftAggregate (const char *work_directory)
   unsigned _BitInt(128) ply1_perft_result[MAX_BRD_MOVES];
   unsigned int depth;
   char buf[256];
+  brd_t starting_brd;
+  brdCtrlInfo_t starting_info;
 
-  brdDbAggregate (&depth, &perft_result, ply1_perft_result, work_directory);
+  brdDbAggregate (&starting_brd, &starting_info,
+                  &depth, &perft_result, ply1_perft_result, work_directory);
+
+  brdutilBoardPrint (&starting_brd);
+  brdutilFenPrint (&starting_brd, &starting_info);
+  printf ("\n");
 
   printf ("Perft Depth:%u\n", depth);
 
   /* Get the move list for ply 1.
   */
   {
-    brd_t brd;
-    brdCtrlInfo_t info;
-
-    brdutilStartPositionCreate(&brd, &info);
 
     bytebrdMove_t move_list[MAX_BRD_MOVES];
     unsigned int top_num_moves;
     unsigned int mover_lost;
 
-    top_num_moves = bytebrdNextMoveGet (&brd, &info, move_list, &mover_lost);
+    top_num_moves = bytebrdNextMoveGet (&starting_brd, &starting_info, move_list, &mover_lost);
 
     for (unsigned int i = 0; i < top_num_moves; i++)
     {
@@ -191,8 +207,14 @@ void mcperftAggregate (const char *work_directory)
     printf ("\n");
   }
 
+  brd_t brd;
+  brdCtrlInfo_t info;
+
+  brdutilStartPositionCreate(&brd, &info);
   printf ("Perft Count:%s\n", int128ToStr(perft_result, buf, sizeof(buf)));
-  if (depth < 16)
+  if ((depth < 16) && 
+      (0 == memcmp (&brd, &starting_brd, sizeof(brd_t))) &&
+      (0 == memcmp (&info, &starting_info, sizeof(brdCtrlInfo_t))))
   {
     if (perft_result == known_perft_results[depth])
     {
@@ -204,6 +226,6 @@ void mcperftAggregate (const char *work_directory)
     }
   } else
   {
-    printf ("Unknown perft value for depth:%u\n", depth);
+    printf ("Unknown perft value for this position at depth:%u\n", depth);
   }
 }

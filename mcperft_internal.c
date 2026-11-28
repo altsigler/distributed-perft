@@ -2916,7 +2916,7 @@ static void  brdDbDeepSearch (const unsigned int num_cores,
 **  Position Status
 **
 ********************************************************************/
-void brdDbCount (const char *workload_file)
+void brdDbCount (const char *const workload_file)
 {
   char workload_file_name[1024];
 
@@ -3266,6 +3266,7 @@ void brdDbFenGenerate (void)
       const brdCtrlInfo_t position_info = db_entry.brd_info.brd_info;
 
       brdutilBrdToFenConvert (&brd, &position_info, fen);
+      strncat (fen, "\n", 1);
 
       const unsigned int size = (unsigned int) strlen (fen);
 
@@ -4128,6 +4129,59 @@ static void * brd_db_aggregate (void *arg)
   return 0;
 }
 
+/********************************************************************
+** Restore the ply 1 counter order to the original order 
+** in which the moves are generted.
+** This is needed so that the caller can associate the moves with 
+** move counts.
+**
+** The original order of moves is in the ply_0_moves file.
+**
+** Return Codes
+**  None
+**
+********************************************************************/
+static void ply1PositionOrderRestore (
+                            unsigned _BitInt(128) *const ply1_perft_result)
+{
+  const unsigned long long num_boards_in_ply_1 = brdPlyNumPositionsGet (1);
+
+  if (0 == num_boards_in_ply_1)
+  {
+    return;
+  }
+
+  unsigned _BitInt(128) input_counters [num_boards_in_ply_1];
+
+  /* Copy the counters.
+  */
+  memcpy (input_counters, ply1_perft_result, sizeof(input_counters));
+
+  /* Read the position indices from the ply0 move file.
+  */
+  unsigned long long ply0_index[num_boards_in_ply_1];
+  const int fd = open (PLY_FILE_PREFIX "0_moves", O_RDONLY);
+  if (fd < 0)
+  {
+    perror ("open ply_0_moves");
+    exit (-1);
+  }
+  for (unsigned int i = 0; i < num_boards_in_ply_1; i++)
+  {
+    moveEntry_t move_entry;
+    if (sizeof(move_entry) != read (fd, &move_entry, sizeof(move_entry)))
+    {
+      perror ("read ply_0_moves");
+      exit (-1);
+    }
+    ply0_index[i] = moveEntryToIndex(move_entry); 
+  }
+           
+  for (unsigned long long i = 0; i < num_boards_in_ply_1; i++)
+  {
+    ply1_perft_result[i] = input_counters[ply0_index[i]];
+  }
+}
 
 /********************************************************************
 ** Analyze all the result files and compute the final perft value.
@@ -4136,11 +4190,34 @@ static void * brd_db_aggregate (void *arg)
 **  None
 **
 ********************************************************************/
-void brdDbAggregate (unsigned int *depth,
-                     unsigned _BitInt(128) *perft_result,
-                     unsigned _BitInt(128) *ply1_perft_result,
-                     const char *work_directory)
+void brdDbAggregate (brd_t *const starting_brd,
+                     brdCtrlInfo_t *const starting_info,
+                     unsigned int *const depth,
+                     unsigned _BitInt(128) *const perft_result,
+                     unsigned _BitInt(128) *const ply1_perft_result,
+                     const char *const work_directory)
 {
+  /* Determine the starting position.
+  */
+  char ply0_file[1024];
+  sprintf (ply0_file, "%s0_positions", PLY_FILE_PREFIX);
+
+  const int fd = open (ply0_file, O_RDONLY);
+  if (fd < 0)
+  {
+    perror ("open ply_0_positions");
+    exit (-1);
+  }
+  plyPositionEntry_t position;
+  if (sizeof(position) != read (fd, &position, sizeof(position)))
+  {
+    perror ("read ply_0_positions");
+    exit (-1);
+  }
+  close (fd);
+  *starting_info = position.brd_info.brd_info;
+  brdUnpack (starting_brd, position.position);
+
   pthread_t aggregate_thread;
   aggregateThreadStatus_t aggregate = {};
 
@@ -4255,4 +4332,6 @@ void brdDbAggregate (unsigned int *depth,
       last_event_time_sec = current_time_sec;
     }
   } while (rc == ETIMEDOUT);
+
+  ply1PositionOrderRestore (ply1_perft_result);
 }

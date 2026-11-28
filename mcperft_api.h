@@ -19,7 +19,8 @@ void mcperftInit(void);
 /********************************************************************
 ** Generate the position database.
 ********************************************************************/
-unsigned int mcperftBoardDbGenerate (unsigned int ply_depth);
+unsigned int mcperftBoardDbGenerate (const unsigned int ply_depth,
+                                     const char *const fen_position);
 
 /********************************************************************
 ** Create files containing fen positions for each ply in the database.
@@ -55,7 +56,7 @@ void mcperftCountSetup (const unsigned int depth,
 **  Position Status
 **
 ********************************************************************/
-void mcperftCount (const char *workload_file);
+void mcperftCount (const char *const workload_file);
 
 /********************************************************************
 ** Analyze all the result files and compute the final perft value.
@@ -64,7 +65,7 @@ void mcperftCount (const char *workload_file);
 **  None
 **
 ********************************************************************/
-void mcperftAggregate (const char *work_directory);
+void mcperftAggregate (const char *const work_directory);
 
 
 

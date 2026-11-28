@@ -28,9 +28,17 @@ int main (int argc, char *argv[])
     if (0 == strncmp (argv[1], "create-db", 10))
     {
       unsigned int ply_depth = 7;
+      char fen[1024] = {};
+      char *fen_position = 0;
       if (argc == 3)
       {
         ply_depth = (unsigned int) atoi (argv[2]);
+      }
+      if (argc == 4)
+      {
+        ply_depth = (unsigned int) atoi (argv[2]);
+        strncpy (fen, argv[3], sizeof(fen) - 1);
+        fen_position = fen;
       }
       if ((ply_depth < 7) || (ply_depth > 11))
       {
@@ -38,7 +46,7 @@ int main (int argc, char *argv[])
         exit (-1);
       }
       printf ("Creating Database of Unique Positions to ply %u...\n\n", ply_depth);
-      mcperftBoardDbGenerate (ply_depth);
+      mcperftBoardDbGenerate (ply_depth, fen_position);
     } else
     if (0 == strncmp (argv[1], "count-setup", 12))
     {
@@ -84,7 +92,7 @@ int main (int argc, char *argv[])
     } else
     {
       printf ("Unknown Command. Valid commands are:\n");
-      printf ("%s create-db [ply]             - Create Position Database to specified ply. Default 7, valid values 7, 8, 9, or 10.\n", argv[0]);
+      printf ("%s create-db [ply] [fen]       - Create Position Database to specified ply. Default 7, valid values 7, 8, 9, 10 or 11. For non standard starting position specify the position in fen format in quotes.\n", argv[0]);
       printf ("%s count-setup <depth> [split] - Set up \"perft <depth>\" and split the workload into specified number of files. Default 1 file.\n", argv[0]);
       printf ("%s count [workload-file]       - Count positions for each workload in specified file. Default file 'workload_1'.\n", argv[0]);
       printf ("%s aggregate [work-directory]  - Use computed move counts in board-db/results directory to calculate perft result.\n", argv[0]);
@@ -98,7 +106,7 @@ int main (int argc, char *argv[])
     printf ("%s count-setup 10 1\n", argv[0]);
     printf ("%s count workload_1\n", argv[0]);
     printf ("%s aggregate\n", argv[0]);
-    mcperftBoardDbGenerate (7);
+    mcperftBoardDbGenerate (7, 0);
     mcperftCountSetup (10, 1);
     mcperftCount ("workload_1");
     mcperftAggregate (0);

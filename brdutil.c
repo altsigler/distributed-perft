@@ -204,7 +204,6 @@ void brdutilBrdToFenConvert (
   fen_out[next_char++] = ' ';
   fen_out[next_char++] = '1';
 
-  fen_out[next_char++] = '\n';
   fen_out[next_char++] = 0;
 }
 
@@ -224,7 +223,7 @@ void brdutilFenPrint (
 {
   char fen[128];
   brdutilBrdToFenConvert (brd, info, fen);
-  printf ("%s", fen);
+  printf ("%s\n", fen);
 }
 
 /********************************************************************

@@ -590,7 +590,7 @@ void brdDbCountSetup (const unsigned int depth,
 **  Position Status
 **
 ********************************************************************/
-void brdDbCount (const char *workload_file);
+void brdDbCount (const char *const workload_file);
 
 /********************************************************************
 ** Analyze all the result files and compute the final perft value.
@@ -599,10 +599,12 @@ void brdDbCount (const char *workload_file);
 **  None 
 **
 ********************************************************************/
-void brdDbAggregate (unsigned int *depth,
-                     unsigned _BitInt(128) *perft_result,
-                     unsigned _BitInt(128) *ply1_perft_result,
-                     const char *work_directory);
+void brdDbAggregate (brd_t *const starting_brd,
+                     brdCtrlInfo_t *const starting_info,
+                     unsigned int *const depth,
+                     unsigned _BitInt(128) *const perft_result,
+                     unsigned _BitInt(128) *const ply1_perft_result,
+                     const char *const work_directory);
 
 /********************************************************************
 ** Get system up time in milliseconds.
