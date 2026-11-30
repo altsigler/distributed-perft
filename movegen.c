@@ -29,6 +29,7 @@
 ** faced with the above scenario.
 */
 #define FORCE_TOUCH(x) __asm__ volatile("" : : "g"(x))
+//#define FORCE_TOUCH(x)
 
 static unsigned long long knightAttack[BRDS*BRDS];
 static unsigned long long blackPawnAttack[BRDS*BRDS];
@@ -551,7 +552,6 @@ static kingAttackHelper_t pinCompute (
   }
                    
   // Bishop/Queen Attack
-  FORCE_TOUCH (any_color_pieces_mask);
 
   unsigned long long opponent_bishop_mask = attack_bishop_or_queen & 
                                             danger_map.diagonal_danger_mask;
@@ -2795,7 +2795,6 @@ static unsigned long long allBishopRookQueenSquaresFind (
       }
     }
   }
-
   p1 = (unsigned char) ((S_QUEEN) | (whose_move << 3));
   piece_mask = piece[p1];
   while (piece_mask)
