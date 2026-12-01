@@ -29,7 +29,6 @@
 ** faced with the above scenario.
 */
 #define FORCE_TOUCH(x) __asm__ volatile("" : : "g"(x))
-//#define FORCE_TOUCH(x)
 
 static unsigned long long knightAttack[BRDS*BRDS];
 static unsigned long long blackPawnAttack[BRDS*BRDS];
@@ -189,13 +188,9 @@ lookupKeyCompute (const unsigned long long val, const unsigned long long mask)
 ** doesn't check for attack from opponent king. Ths is because a king 
 ** cannot put opponent king in check.
 **
-**    whose_move - (Input) The attackers color is the opposite of whose_move.
-**    bit_brd - (Input) The current position.
-**    index - (Input) Location of this square.
-**
 ** Return Values:
-**    0 - Square is not under attack.
-**    -1 - Square is under attack.
+**    0 - King is not in check.
+**    -1 - King is in check.
 ******************************************************************************/
 inline static int __attribute__((always_inline))
 kingInCheck(const color_e whose_move,
@@ -246,6 +241,15 @@ kingInCheck(const color_e whose_move,
 
   return 0;
 }
+
+/******************************************************************************
+** Determine if mover king is in check. 
+** This function is an external API for kingInCheck()
+**
+** Return Values:
+**    0 - King is not in check.
+**    -1 - King is in check.
+******************************************************************************/
 int kingInCheckApi(const color_e whose_move,
                              const bitBrd_t *restrict bit_brd,
                              const unsigned int index,
@@ -355,7 +359,7 @@ __attribute__((always_inline)) inline
 //__attribute__((noinline)) 
 static void castleEligibilityRookCaptureCheck (const color_e whose_move,
                             const unsigned int to_index,
-                            castleEligibility_t *next_castle_eligibility)
+                            castleEligibility_t *const next_castle_eligibility)
 {
 
   if (whose_move == MOVE_WHITE)
@@ -454,9 +458,9 @@ static kingAttackHelper_t pinCompute (
                                       const unsigned long long any_color_pieces_mask,
                                       unsigned long long king_attack_mask,
                                       const castleEligibility_t castle_eligibility,
-                                      unsigned long long *quiet_mask_bishop,
-                                      unsigned long long *quiet_mask_rook,
-                                      unsigned long long *quiet_mask_common)
+                                      unsigned long long *const quiet_mask_bishop,
+                                      unsigned long long *const quiet_mask_rook,
+                                      unsigned long long *const quiet_mask_common)
 {
   unsigned long long attack_pawn;
   unsigned long long attack_king;
@@ -777,7 +781,7 @@ static unsigned long long penultimatePlyMoveAdjust (
     if (whose_move == MOVE_WHITE)
     {
       const unsigned long long pawn_attack_mask = blackPawnAttack[from_index];
-      long long move_delta = (long long) __builtin_popcountll(pawn_attack_mask & piece[S_BLACK | S_PAWN]);
+      unsigned long long move_delta = (unsigned long long) __builtin_popcountll(pawn_attack_mask & piece[S_BLACK | S_PAWN]);
 
       if (0 != ((1LLU << (from_index + 8)) & piece[S_BLACK | S_PAWN]))
       {
@@ -788,11 +792,11 @@ static unsigned long long penultimatePlyMoveAdjust (
       {
         move_delta *= 4;
       }
-      move_count -= (unsigned long long) move_delta;
+      move_count -=  move_delta;
     } else
     {
       const unsigned long long pawn_attack_mask = whitePawnAttack[from_index];
-      long long move_delta = (long long) __builtin_popcountll(pawn_attack_mask & piece[S_WHITE | S_PAWN]);
+      unsigned long long move_delta = (unsigned long long) __builtin_popcountll(pawn_attack_mask & piece[S_WHITE | S_PAWN]);
 
       if (0 != ((1LLU << (from_index - 8)) & piece[S_WHITE | S_PAWN]))
       {
@@ -803,7 +807,7 @@ static unsigned long long penultimatePlyMoveAdjust (
       {
         move_delta *= 4;
       }
-      move_count -= (unsigned long long) move_delta;
+      move_count -=  move_delta;
     }
   }
 
@@ -812,7 +816,7 @@ static unsigned long long penultimatePlyMoveAdjust (
     if (whose_move == MOVE_WHITE)
     {
       const unsigned long long pawn_attack_mask = blackPawnAttack[to_index];
-      long long move_delta = (long long) __builtin_popcountll(pawn_attack_mask & piece[S_BLACK | S_PAWN]);
+      unsigned long long move_delta = (unsigned long long) __builtin_popcountll(pawn_attack_mask & piece[S_BLACK | S_PAWN]);
 
       if (0 != ((1LLU << (to_index + 8)) & piece[S_BLACK | S_PAWN]))
       {
@@ -823,11 +827,11 @@ static unsigned long long penultimatePlyMoveAdjust (
       {
         move_delta *= 4;
       }
-      move_count += (unsigned long long) move_delta;
+      move_count +=  move_delta;
     } else
     {
       const unsigned long long pawn_attack_mask = whitePawnAttack[to_index];
-      long long move_delta = (long long) __builtin_popcountll(pawn_attack_mask & piece[S_WHITE | S_PAWN]);
+      unsigned long long move_delta = (unsigned long long) __builtin_popcountll(pawn_attack_mask & piece[S_WHITE | S_PAWN]);
 
       if (0 != ((1LLU << (to_index - 8)) & piece[S_WHITE | S_PAWN]))
       {
@@ -838,7 +842,7 @@ static unsigned long long penultimatePlyMoveAdjust (
       {
         move_delta *= 4;
       }
-      move_count += (unsigned long long) move_delta;
+      move_count += move_delta;
     }
   }
 
@@ -854,8 +858,8 @@ static unsigned long long penultimatePlyMoveAdjust (
 ******************************************************************************/
 __attribute__((always_inline)) inline 
 static unsigned long long penultimatePlyMoveCountReuseSetup (
-                        unsigned long long *quiet_move_mask,
-                        unsigned long long *move_adjust,
+                        unsigned long long *const quiet_move_mask,
+                        unsigned long long *const move_adjust,
                         const color_e whose_move, 
                         const unsigned int en_passant_eligible_pawn,
                         unsigned long long *const piece, 
@@ -1131,23 +1135,16 @@ static unsigned long long penultimatePlyMoveCountReuseSetup (
 }
 
 /******************************************************************************
-** Find all eligible squares to which the White king can move.
-**
-**    brd - (Input) The current position.
-**    next_mv - (Input/Output) The list of all possible moves.
-**    castle_eligibility - (Input) - Flags indicating who is eligible to castle.
+** Count the number of moves at last ply where the king can move.
 **
 ** Return Values:
-**      None.
+**      Number of moves.
 ******************************************************************************/
 __attribute__((always_inline)) inline 
-//__attribute__((noinline)) inline 
 static unsigned long long kingSquaresLastPlyFind (
-                            unsigned long long move_candidate_mask)
+                            const unsigned long long move_candidate_mask)
 {
-  unsigned long long mn = (unsigned long long) __builtin_popcountll (move_candidate_mask);
-
-  return mn;
+  return (unsigned long long) __builtin_popcountll (move_candidate_mask);
 }
 
 /******************************************************************************
@@ -1166,9 +1163,9 @@ static unsigned long long kingSquaresLastPlyFind (
 **  2 - Some other piece besides the pawn is pinned.
 **
 ** Return Values:
+**  Number of moves.
 ******************************************************************************/
 __attribute__((always_inline)) inline
-//__attribute__((noinline)) 
 static unsigned long long allBRQNPSquaresLastPlyFindNoTest (
                                    const color_e whose_move,
                                    const unsigned long long *restrict piece,
@@ -1575,7 +1572,7 @@ static unsigned long long allBRQNPSquaresLastPlyFindNoTest (
 
       // Determine if pinned pawn can perform a capture move.
       // The only way captures can happen is if the pawn caputures the pinning piece.
-      unsigned long long pinning_piece = opponent_pieces_mask & pin_mask;
+      const unsigned long long pinning_piece = opponent_pieces_mask & pin_mask;
       capture_1 = shortcut_pawns & ((pinning_piece & ~col0_mask) >> 9);
       capture_2 = shortcut_pawns & ((pinning_piece & ~col7_mask) >> 7);
 
@@ -1751,7 +1748,7 @@ static unsigned long long allBRQNPSquaresLastPlyFindNoTest (
 
       // Determine if pinned pawn can perform a capture move.
       // The only way captures can happen is if the pawn caputures the pinning piece.
-      unsigned long long pinning_piece = opponent_pieces_mask & pin_mask;
+      const unsigned long long pinning_piece = opponent_pieces_mask & pin_mask;
       capture_1 = shortcut_pawns & ((pinning_piece & ~col0_mask) << 7);
       capture_2 = shortcut_pawns & ((pinning_piece & ~col7_mask) << 9);
 
@@ -1888,12 +1885,8 @@ static unsigned long long lastPlyMovesValidate (
 /******************************************************************************
 ** Find all eligible squares to which the White king can move.
 **
-**    brd - (Input) The current position.
-**    next_mv - (Input/Output) The list of all possible moves.
-**    castle_eligibility - (Input) - Flags indicating who is eligible to castle.
-**
 ** Return Values:
-**      None.
+**   Number of moves.
 ******************************************************************************/
 __attribute__((always_inline)) inline 
 static unsigned long long whiteKingSquaresFind (
@@ -2158,12 +2151,8 @@ static unsigned long long whiteKingSquaresFind (
 /******************************************************************************
 ** Find all eligible squares to which the Black king can move.
 **
-**    brd - (Input) The current position.
-**    next_mv - (Input/Output) The list of all possible moves.
-**    castle_eligibility - (Input) - Flags indicating who is eligible to castle.
-**
 ** Return Values:
-**      None.
+** Number of moves
 ******************************************************************************/
 __attribute__((always_inline)) inline 
 static unsigned long long blackKingSquaresFind (
@@ -2429,8 +2418,8 @@ static unsigned long long blackKingSquaresFind (
 /******************************************************************************
 ** Find all eligible square to which the Bishop, Rook, and Queen can move.
 **
-**
 ** Return Values:
+** Number of moves.
 ******************************************************************************/
 __attribute__((always_inline)) inline 
 static unsigned long long allBishopRookQueenSquaresFind (
@@ -2456,7 +2445,7 @@ static unsigned long long allBishopRookQueenSquaresFind (
 {
   const unsigned long long any_color_pieces_mask = mover_pieces_mask | opponent_pieces_mask;
   unsigned long long mn = 0;
-  unsigned long long valid_moves = (0 == in_check)?~mover_pieces_mask:
+  const unsigned long long valid_moves = (0 == in_check)?~mover_pieces_mask:
                                                     in_check & ~mover_pieces_mask;
 
   unsigned char p1 = (unsigned char) ((S_BISHOP) | (whose_move << 3));
@@ -2965,9 +2954,10 @@ static unsigned long long allBishopRookQueenSquaresFind (
 
 /******************************************************************************
 ** Find all eligible square to which the Bishop, Rook, and Queen can move.
-**
+** This function is used to handle exception case in the last ply.
 **
 ** Return Values:
+** Number of moves
 ******************************************************************************/
 __attribute__((always_inline)) inline 
 static unsigned long long allBishopRookQueenSquaresLastPlyFind (
@@ -2983,7 +2973,7 @@ static unsigned long long allBishopRookQueenSquaresLastPlyFind (
 {
   const unsigned long long any_color_pieces_mask = mover_pieces_mask | opponent_pieces_mask;
   unsigned long long mn = 0;
-  unsigned long long valid_moves = (0 == in_check)?~mover_pieces_mask:
+  const unsigned long long valid_moves = (0 == in_check)?~mover_pieces_mask:
                                                     in_check & ~mover_pieces_mask;
 
   {
@@ -3139,10 +3129,8 @@ static unsigned long long allBishopRookQueenSquaresLastPlyFind (
 /******************************************************************************
 ** Find all eligible square to which the knight can move.
 **
-**    brd - (Input) The current position.
-**    next_mv - (Input/Output) The next move.
-**
 ** Return Values:
+** Number of moves
 ******************************************************************************/
 __attribute__((always_inline)) inline
 static unsigned long long allKnightSquaresFind (
@@ -3167,28 +3155,23 @@ static unsigned long long allKnightSquaresFind (
   const unsigned char p1 = (unsigned char) (S_KNIGHT | (whose_move << 3));
   unsigned long long piece_mask = piece[p1];
   unsigned long long mn = 0;
-  unsigned long long valid_moves = (0 == in_check)?~mover_pieces_mask:
+  const unsigned long long valid_moves = (0 == in_check)?~mover_pieces_mask:
                                                     in_check & ~mover_pieces_mask;
 
   while (piece_mask)
   {
     const unsigned int piece_index = bitbrdLowestIndexFromMaskGet(piece_mask);
-    unsigned long long move_candidate_mask =  knightAttack[piece_index];
     const unsigned long long from_mask = _blsi_u64(piece_mask);
-    piece_mask = _blsr_u64(piece_mask);
 
     /* Any squares that already have same color pieces must be excluded from the
     ** move candidates.
     */
-    move_candidate_mask &= valid_moves;
-
-    if (unlikely(pin && (pin & from_mask)))
-    {
-      /* If the knight is pinned then we don't even need to check the move.
-      ** Pinned knighs can't move.
-      */
-      move_candidate_mask = 0;
-    }
+    /* If the knight is pinned then we don't even need to check the move.
+    ** Pinned knighs can't move.
+    */
+    unsigned long long move_candidate_mask = (unlikely(pin && (pin & from_mask)))?0:
+                                                            knightAttack[piece_index] & valid_moves;
+    piece_mask = _blsr_u64(piece_mask);
 
     while (move_candidate_mask)
     {
@@ -3271,43 +3254,12 @@ static unsigned long long allKnightSquaresFind (
           {
             if (0 == (quiet_move_mask & mask1))
             {
-#if 0 // HACK - KNIGHT
-              MOVE_APPLY (piece, 1,
-                        p1,0,0,
-                        mask1,0,0);
-
-              unsigned long long real_move_count = allMoveCandidatesLastPlyFind(whose_move ^ 1, piece, 0, castle_eligibility,
-                                mover_pieces_mask ^ mask1, opponent_pieces_mask, def_piece_complement);
-              MOVE_APPLY (piece, 1,
-                        p1,0,0,
-                        mask1,0,0);
-
-               unsigned long long adjustment = 
-                       penultimatePlyMoveAdjust (whose_move, piece, move_adjust,
-                                                piece_index, index); 
-
-               if ((num_reuse_moves + adjustment) == real_move_count)
-               {
-                 mn += real_move_count;
-               } else
-               {
-                 printf ("real_move_count:%llu num_reuse_moves:%llu adjustment:%lld\n",
-                            real_move_count, num_reuse_moves, (long long) adjustment);
-                 bitbrdPrint (piece);
-                 MOVE_APPLY (piece, 1,
-                        p1,0,0,
-                        mask1,0,0);
-                 bitbrdPrint (piece);
-                 exit (-1);
-               }
-#else
               mn += num_reuse_moves; 
               if (0 != (move_adjust & mask1))
               {
                 mn += penultimatePlyMoveAdjust (whose_move, piece, move_adjust,
                                                 piece_index, index); 
               }
-#endif
             } else
             {
               MOVE_APPLY (piece, 1,
@@ -3366,11 +3318,10 @@ static unsigned long long allKnightSquaresFind (
 
 /******************************************************************************
 ** Find all eligible square to which the knight can move.
-**
-**    brd - (Input) The current position.
-**    next_mv - (Input/Output) The next move.
+** This function handles exception cases in last ply.
 **
 ** Return Values:
+** Number of moves
 ******************************************************************************/
 __attribute__((always_inline)) inline
 static unsigned long long allKnightSquaresLastPlyFind (
@@ -3385,7 +3336,7 @@ static unsigned long long allKnightSquaresLastPlyFind (
   const unsigned long long any_color_pieces_mask = mover_pieces_mask | opponent_pieces_mask;
   const unsigned char p1 = (unsigned char) (S_KNIGHT | (whose_move << 3));
   unsigned long long piece_mask = piece[p1];
-  unsigned long long valid_moves = (0 == in_check)?~mover_pieces_mask:
+  const unsigned long long valid_moves = (0 == in_check)?~mover_pieces_mask:
                                                     in_check & ~mover_pieces_mask;
 
   unsigned long long mn = 0;
@@ -3433,11 +3384,8 @@ static unsigned long long allKnightSquaresLastPlyFind (
 /******************************************************************************
 ** Find all eligible square to which the White pawn can move.
 **
-**    brd - (Input) The current position.
-**    next_mv - (Input/Output) The next move.
-**    en_passant_eligible_pawn - (Input) - Location of en passant eligible pawn.
-**
 ** Return Values:
+** Number of moves
 ******************************************************************************/
 __attribute__((always_inline)) inline
 static unsigned long long allWhitePawnSquaresFind (
@@ -4109,12 +4057,10 @@ static unsigned long long allWhitePawnSquaresFind (
 
 /******************************************************************************
 ** Find all eligible square to which the White pawn can move.
-**
-**    brd - (Input) The current position.
-**    next_mv - (Input/Output) The next move.
-**    en_passant_eligible_pawn - (Input) - Location of en passant eligible pawn.
+** Handle exception cases for last ply.
 **
 ** Return Values:
+** Number of moves
 ******************************************************************************/
 __attribute__((always_inline)) inline
 static unsigned long long allWhitePawnSquaresLastPlyFind (
@@ -4480,11 +4426,8 @@ static unsigned long long allWhitePawnSquaresLastPlyFind (
 /******************************************************************************
 ** Find all eligible squares to which the Black pawn can move.
 **
-**    brd - (Input) The current position.
-**    next_mv - (Input/Output) The next move.
-**    en_passant_eligible_pawn - (Input) - Location of en passant eligible pawn.
-**
 ** Return Values:
+** Number of moves
 ******************************************************************************/
 __attribute__((always_inline)) inline
 static unsigned long long allBlackPawnSquaresFind (
@@ -5159,12 +5102,10 @@ static unsigned long long allBlackPawnSquaresFind (
 
 /******************************************************************************
 ** Find all eligible squares to which the Black pawn can move.
-**
-**    brd - (Input) The current position.
-**    next_mv - (Input/Output) The next move.
-**    en_passant_eligible_pawn - (Input) - Location of en passant eligible pawn.
+** Handle exception cases for last ply.
 **
 ** Return Values:
+** Number of moves
 ******************************************************************************/
 __attribute__((always_inline)) inline
 static unsigned long long allBlackPawnSquaresLastPlyFind (
@@ -5529,12 +5470,6 @@ static unsigned long long allBlackPawnSquaresLastPlyFind (
 /******************************************************************************
 ** Generate a list of all move candidates in the position.
 **
-**    whose_move (Input) The moving side.
-**    bit_brd - (Input) The bit board of the current position.
-**    dest - (Output) The list of moves.
-**    en_passant_eligible_pawn - (Input) - Location of en passant eligible pawn.
-**    castle_eligibility - (Input) - Flags indicating who is eligible to castle.
-**
 ** Return Values:
 ** Total number of move candidates in this position. Note that this could be 0.
 ******************************************************************************/
@@ -5714,10 +5649,6 @@ unsigned long long allMoveCandidatesFind (
 /******************************************************************************
 ** Generate a list of all white pieces move candidates in the position.
 **
-**    bit_brd - (Input) The bit board of the current position.
-**    en_passant_eligible_pawn - (Input) - Location of en passant eligible pawn.
-**    castle_eligibility - (Input) - Flags indicating who is eligible to castle.
-**
 ** Return Values:
 ** Total number of move candidates in this position. Note that this could be 0.
 ******************************************************************************/
@@ -5881,10 +5812,6 @@ unsigned long long allWhiteMovePerft (
 }
 /******************************************************************************
 ** Generate a list of all black pieces move candidates in the position.
-**
-**    bit_brd - (Input) The bit board of the current position.
-**    en_passant_eligible_pawn - (Input) - Location of en passant eligible pawn.
-**    castle_eligibility - (Input) - Flags indicating who is eligible to castle.
 **
 ** Return Values:
 ** Total number of move candidates in this position. Note that this could be 0.
@@ -6089,7 +6016,6 @@ static unsigned long long allWhiteLastPlyInLine(
 /******************************************************************************
 ******************************************************************************/
 __attribute__((noinline)) 
-//__attribute__((always_inline)) inline
 static unsigned long long allWhiteLastPly(
                            unsigned long long *restrict piece,
                            const unsigned int en_passant_eligible_pawn,
@@ -6144,7 +6070,6 @@ static unsigned long long allBlackLastPlyInLine(
 }
 
 __attribute__((noinline))
-//__attribute__((always_inline)) inline
 static unsigned long long allBlackLastPly(
                            unsigned long long *restrict piece,
                            const unsigned int en_passant_eligible_pawn,
@@ -6164,6 +6089,7 @@ static unsigned long long allBlackLastPly(
 
 /******************************************************************************
 ** Generate a list of all move candidates in the position.
+** This is used for the last ply.
 **
 ** Return Values:
 ** Total number of move candidates in this position. Note that this could be 0.
@@ -6243,14 +6169,7 @@ static unsigned long long allMoveCandidatesLastPlyFindInternal (
 /******************************************************************************
 ** Generate a list of all move candidates in the position.
 **
-**    whose_move (Input) The moving side.
-**    brd - (Input) The current position.
-**    bit_brd - (Input) The bit board of the current position.
-**    dest - (Output) The list of moves.
-**    en_passant_eligible_pawn - (Input) - Location of en passant eligible pawn.
-**    castle_eligibility - (Input) - Flags indicating who is eligible to castle.
-**
-** Return Values:
+        ** Return Values:
 ** Total number of move candidates in this position. Note that this could be 0.
 ******************************************************************************/
 __attribute__((always_inline)) inline
@@ -6297,13 +6216,6 @@ static unsigned long long allMoveCandidatesLastPlyFind (
 ** Generate a list of all move candidates in the position.
 ** This API function is used by external callers.
 **
-**    whose_move (Input) The moving side.
-**    brd - (Input) The current position.
-**    bit_brd - (Input) The bit board of the current position.
-**    dest - (Output) The list of moves.
-**    en_passant_eligible_pawn - (Input) - Location of en passant eligible pawn.
-**    castle_eligibility - (Input) - Flags indicating who is eligible to castle.
-**
 ** Return Values:
 ** Total number of move candidates in this position. Note that this could be 0.
 ******************************************************************************/
@@ -6322,8 +6234,8 @@ unsigned long long allMoveCandidatesLastPlyFindApi (
 }
 
 /******************************************************************************
+** Set up lookup tables.
 **
-** Return Values:
 ******************************************************************************/
 __attribute__((noinline))
 static void udlrSquaresMapCreate (void)
@@ -6442,8 +6354,8 @@ static void udlrSquaresMapCreate (void)
 }
 
 /******************************************************************************
+** Set up lookup tables.
 **
-** Return Values:
 ******************************************************************************/
 __attribute__((noinline))
 static void diagonalSquaresMapCreate (void)
@@ -6566,8 +6478,8 @@ static void diagonalSquaresMapCreate (void)
 }
 
 /******************************************************************************
+** Set up lookup tables.
 **
-** Return Values:
 ******************************************************************************/
 __attribute__((noinline))
 static void dangerMapCreate (void)
@@ -7469,7 +7381,7 @@ void squareUnderAttackGenerate(void)
 /******************************************************************************
 ** Display the bit board on the console.
 ** The function converts the bit board to board, and then calls the
-** movegenUtilBoardPrint(brd) function.
+** brdutilBoardPrint(brd) function.
 **
 ** This function is ony used for debugging.
 **

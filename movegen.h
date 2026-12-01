@@ -12,7 +12,7 @@
 #if defined(__x86_64__)
 #include <immintrin.h>
 #else
-#include <arm_acle.h> // Assume we are on ARM
+#error This code can only run on x86 platforms.
 #endif
 
 #include "brdutil_api.h"
@@ -262,13 +262,6 @@ void squareUnderAttackGenerate(void);
 /******************************************************************************
 ** Generate a list of all move candidates in the position.
 **
-**    whose_move (Input) The moving side.
-**    brd - (Input) The current position.
-**    bit_brd - (Input) The bit board of the current position.
-**    dest - (Output) The list of moves.
-**    en_passant_eligible_pawn - (Input) - Location of en passant eligible pawn.
-**    castle_eligibility - (Input) - Flags indicating who is eligible to castle.
-**
 ** Return Values:
 ** Total number of move candidates in this position. Note that this could be 0.
 ******************************************************************************/
@@ -283,10 +276,6 @@ unsigned long long allMoveCandidatesFind (
 /******************************************************************************
 ** Generate a list of all white piece move candidates in the position.
 **                      
-**    bit_brd - (Input) The bit board of the current position.
-**    en_passant_eligible_pawn - (Input) - Location of en passant eligible pawn.
-**    castle_eligibility - (Input) - Flags indicating who is eligible to castle.
-**           
 ** Return Values:
 ** Total number of move candidates in this position. Note that this could be 0.
 ******************************************************************************/
@@ -302,10 +291,6 @@ unsigned long long allWhiteMovePerft (
 /******************************************************************************
 ** Generate a list of all black piece move candidates in the position.
 **                      
-**    bit_brd - (Input) The bit board of the current position.
-**    en_passant_eligible_pawn - (Input) - Location of en passant eligible pawn.
-**    castle_eligibility - (Input) - Flags indicating who is eligible to castle.
-**           
 ** Return Values:
 ** Total number of move candidates in this position. Note that this could be 0.
 ******************************************************************************/
@@ -321,11 +306,6 @@ unsigned long long allBlackMovePerft (
 /******************************************************************************
 ** Generate a list of all move candidates in the position.
 **                      
-**    whose_move (Input) The moving side.
-**    bit_brd - (Input) The bit board of the current position.
-**    en_passant_eligible_pawn - (Input) - Location of en passant eligible pawn.
-**    castle_eligibility - (Input) - Flags indicating who is eligible to castle.
-**           
 ** Return Values:
 ** Total number of move candidates in this position. Note that this could be 0.
 ******************************************************************************/
@@ -357,10 +337,6 @@ unsigned long long allMovePerft (
 ** doesn't check for attack from opponent king. Ths is because a king
 ** cannot put opponent king in check.
 **
-**    whose_move - (Input) The attackers color is the opposite of whose_move.
-**    bit_brd - (Input) The current position.
-**    index - (Input) Location of this square.
-**
 ** Return Values:
 **    0 - Square is not under attack.
 **    -1 - Square is under attack.
@@ -375,13 +351,6 @@ int kingInCheckApi(const color_e whose_move,
 /******************************************************************************
 ** Generate a list of all move candidates in the position.
 ** This API function is used by external callers.
-**
-**    whose_move (Input) The moving side.
-**    brd - (Input) The current position.
-**    bit_brd - (Input) The bit board of the current position.
-**    dest - (Output) The list of moves.
-**    en_passant_eligible_pawn - (Input) - Location of en passant eligible pawn.
-**    castle_eligibility - (Input) - Flags indicating who is eligible to castle.
 **
 ** Return Values:
 ** Total number of move candidates in this position. Note that this could be 0.
