@@ -71,11 +71,11 @@ static controlQueue_t *private_queue_control = 0;
 ** Initialize the Queue control structure.
 **
 ******************************************************************************/
-static void queueControlInit (controlQueue_t *queue_control,
-                        unsigned int max_queues,
-                        unsigned int queue_control_size,
-                        unsigned int shared_supported,
-                        char *queue_prefix)
+static void queueControlInit (controlQueue_t *const queue_control,
+                        const unsigned int max_queues,
+                        const unsigned int queue_control_size,
+                        const unsigned int shared_supported,
+                        const char *const queue_prefix)
 {
   memset (queue_control, 0, queue_control_size);
   queue_control->max_queues = max_queues;
@@ -94,9 +94,9 @@ static void queueControlInit (controlQueue_t *queue_control,
 /******************************************************************************
 ** Initialize the Queue library for the caller process. 
 ******************************************************************************/
-int bsdlicQueueInit (unsigned int max_private_queues,
-                        unsigned int max_shared_queues,
-                        char *queue_prefix)
+int bsdlicQueueInit (const unsigned int max_private_queues,
+                     const unsigned int max_shared_queues,
+                     const char *const queue_prefix)
 {
   int i;
   int fd;
@@ -267,12 +267,12 @@ int bsdlicQueueInit (unsigned int max_private_queues,
 /******************************************************************************
 ** Create a new Queue.
 ******************************************************************************/
-int bsdlicQueueCreate (bsdlicQueue_t *queue,
-                char *name,
-                unsigned int queue_size,
-                unsigned int shared,
-                unsigned int single_sender,
-                unsigned int single_receiver)
+int bsdlicQueueCreate (bsdlicQueue_t *const queue,
+                const char *const name,
+                const unsigned int queue_size,
+                const unsigned int shared,
+                const unsigned int single_sender,
+                const unsigned int single_receiver)
 {
   int fd;
   int i;
@@ -484,7 +484,7 @@ int bsdlicQueueCreate (bsdlicQueue_t *queue,
 /******************************************************************************
 ** Delete an existing Queue.
 ******************************************************************************/
-int bsdlicQueueDestroy (bsdlicQueue_t *queue)
+int bsdlicQueueDestroy (bsdlicQueue_t *const queue)
 {
   int rc = -1;
   controlQueue_t *queue_control;
@@ -568,10 +568,10 @@ int bsdlicQueueDestroy (bsdlicQueue_t *queue)
 /******************************************************************************
 ** Send message to the specified queue.
 ******************************************************************************/
-int bsdlicQueueSend (bsdlicQueue_t *queue,
-                unsigned char *msg,
-                unsigned int  msg_size,
-                unsigned int  wait_ms)
+int bsdlicQueueSend (bsdlicQueue_t *const queue,
+                const unsigned char *const msg,
+                const unsigned int  msg_size,
+                const unsigned int  wait_ms)
 {
   int rc = -1;
   long rv;
@@ -797,11 +797,11 @@ int bsdlicQueueSend (bsdlicQueue_t *queue,
 /******************************************************************************
 ** Receive message from the specified queue.
 ******************************************************************************/
-int bsdlicQueueReceive (bsdlicQueue_t *queue,
-                unsigned char *msg,
+int bsdlicQueueReceive (bsdlicQueue_t *const queue,
+                unsigned char *const msg,
                 unsigned int msg_buf_size,
-                unsigned int *msg_size,
-                unsigned int wait_ms)
+                unsigned int *const msg_size,
+                const unsigned int wait_ms)
 {
   int rc = -1;
   long rv;
@@ -1035,9 +1035,9 @@ int bsdlicQueueReceive (bsdlicQueue_t *queue,
 /******************************************************************************
 ** Get the information about the queue.
 ******************************************************************************/
-int bsdlicQueueInfoGet (bsdlicQueue_t *queue,
-                bsdlicQueueInfo_t *info,
-                unsigned int  clear_stats)
+int bsdlicQueueInfoGet (bsdlicQueue_t *const queue,
+                bsdlicQueueInfo_t *const info,
+                const unsigned int  clear_stats)
 {
   int rc = -1;
   msgQueue_t *msg_queue;
@@ -1082,7 +1082,7 @@ int bsdlicQueueInfoGet (bsdlicQueue_t *queue,
 ** Debug Functions
 *******************************************************************************
 ******************************************************************************/
-static void queueInfoShow (msgQueue_t *msg_queue)
+static void queueInfoShow (const msgQueue_t *const msg_queue)
 {
   printf ("Name:%s\n", msg_queue->name);
   printf ("Queue ID:%u\n", msg_queue->queue_id);
@@ -1100,7 +1100,8 @@ static void queueInfoShow (msgQueue_t *msg_queue)
 /******************************************************************************
 ** Show information about the queue control structure.
 ******************************************************************************/
-void bsdlicDebugQueueControlShow (unsigned int shared, unsigned int queue_info)
+void bsdlicDebugQueueControlShow (const unsigned int shared, 
+                                  const unsigned int queue_info)
 {
   controlQueue_t *queue_control;
   int i;

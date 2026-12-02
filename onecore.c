@@ -157,11 +157,6 @@ static void searchSetup (const brd_t *const brd,
 ** Count the number of legal moves from this position.
 ** The assumption is that the start position is legal.
 **
-** depth - How deep to search.
-** brd - Initial Position
-** info - Initial Position Info.
-** silent - Don't print on console.
-**
 ** Return Values:
 ** Number of legal moves discovered for this position at specified depth.
 ******************************************************************************/
@@ -177,11 +172,11 @@ static unsigned long long positionSearch(const unsigned int depth,
   {
     unsigned long long num_positions_at_depth;
 
-    ocBrdDbEntry_t *brd_entry = &brd_db->db_entry[last_ply->first_board_in_ply_index + i];
+    ocBrdDbEntry_t *const brd_entry = &brd_db->db_entry[last_ply->first_board_in_ply_index + i];
 
     /* Compute the number of positions at depth from the current position.
     */
-    unsigned int new_depth = depth - onecore_brd_plies;
+    const unsigned int new_depth = depth - onecore_brd_plies;
 
     /* Note that the position tables are not built unless the depth is more than 
     ** one greater than the onecore_brd_plies. Therefore we don't need to 
@@ -216,11 +211,11 @@ static unsigned long long positionSearch(const unsigned int depth,
 
   for (int ply = (int) (onecore_brd_plies - 1); ply >= 0; ply--)
   {
-    const ocPlyInfo_t *ply_ptr = &brd_db->ply_table[ply];
+    const ocPlyInfo_t *const ply_ptr = &brd_db->ply_table[ply];
 
     for (unsigned int i = 0; i < ply_ptr->num_boards_in_ply; i++)
     {
-      ocBrdDbEntry_t *brd_entry = &brd_db->db_entry[ply_ptr->first_board_in_ply_index + i];
+      ocBrdDbEntry_t *const brd_entry = &brd_db->db_entry[ply_ptr->first_board_in_ply_index + i];
       unsigned long long num_positions_at_depth = 0;
 
       /* The number of positions in this node is the sum of all positions in the 
@@ -229,7 +224,7 @@ static unsigned long long positionSearch(const unsigned int depth,
       for (unsigned int j = 0; j < brd_entry->num_legal_moves; j++)
       {
         unsigned int child_node_index = brd_db->db_move[brd_entry->legal_move_index + j];
-        const ocBrdDbEntry_t *child_brd_entry = &brd_db->db_entry[child_node_index];
+        const ocBrdDbEntry_t *const child_brd_entry = &brd_db->db_entry[child_node_index];
 
         num_positions_at_depth += child_brd_entry->u.perft_status.positions_at_depth;
       }
@@ -247,8 +242,8 @@ static unsigned long long positionSearch(const unsigned int depth,
     /* Need to show per-move position counts.
     */
     oneMove_t one_move[MAX_BRD_MOVES];
-    const ocPlyInfo_t *ply_ptr = &brd_db->ply_table[1];
-    ocBrdDbEntry_t *root_brd_entry = &brd_db->db_entry[0];
+    const ocPlyInfo_t *const ply_ptr = &brd_db->ply_table[1];
+    ocBrdDbEntry_t *const root_brd_entry = &brd_db->db_entry[0];
     const unsigned int num_moves = (unsigned int)
                       allMoveCandidatesFind (brd_db->ply_table[0].whose_move,
                           &root_brd_entry->u.key.bit_brd,
@@ -258,7 +253,7 @@ static unsigned long long positionSearch(const unsigned int depth,
 
     for (unsigned int i = 0; i < num_moves; i++)
     {
-      ocBrdDbEntry_t *brd_entry = &brd_db->db_entry[ply_ptr->first_board_in_ply_index + i];
+      const ocBrdDbEntry_t *const brd_entry = &brd_db->db_entry[ply_ptr->first_board_in_ply_index + i];
       moveResultsShow (&one_move[i], 
                         brd_entry->u.perft_status.positions_at_depth);
     }
@@ -272,7 +267,7 @@ static unsigned long long positionSearch(const unsigned int depth,
 ** Debug function to display Board Databas Information.
 ******************************************************************************/
 __attribute__((unused))
-static void ocBrdDbShow (ocBrdDb_t *brd_db,
+static void ocBrdDbShow (const ocBrdDb_t *const brd_db,
                          const unsigned int onecore_brd_plies)
 {
   printf ("Board Database Structure Size (sizeof(ocBrdDb_t)):%'zu\n", sizeof(ocBrdDb_t));
@@ -297,8 +292,6 @@ static void ocBrdDbShow (ocBrdDb_t *brd_db,
 
 /******************************************************************************
 ** Detect whether a duplicate position already exists. 
-**
-** brd_db - Board Database.
 **
 ** Return Values:
 ** 0 - No duplicate found.
@@ -395,8 +388,6 @@ static unsigned int duplicateDetect (ocBrdDb_t *const brd_db,
 /******************************************************************************
 ** Search the position and populate the database.
 **
-** brd_db - Board Database.
-**
 ** Return Values:
 ** 0 - Database Initialized.
 ** -1 - Out of memory.
@@ -448,7 +439,7 @@ static int ocBrdDbLoad (ocBrdDb_t *const brd_db,
       for (unsigned int j = 0; j < num_moves; j++)
       {
         unsigned int next_board_index = brd_db->next_free_index;
-        ocBrdDbEntry_t *next_brd_entry = &brd_db->db_entry[next_board_index];
+        ocBrdDbEntry_t *const next_brd_entry = &brd_db->db_entry[next_board_index];
         unsigned int duplicate_found = 0;
 
         /* For now assume that we have a new unique position. We need to make a copy
@@ -520,10 +511,6 @@ static int ocBrdDbLoad (ocBrdDb_t *const brd_db,
 
 /******************************************************************************
 ** Populate the position database.
-**
-** brd_db - Board Database.
-** brd - Initial Position
-** info - Initial Position Info.
 **
 ** Return Values:
 ** 0 - Database Initialized.

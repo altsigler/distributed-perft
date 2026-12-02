@@ -31,7 +31,8 @@
 ** brd - (output) 8x8 chess board. 
 ** info - (output) Additional game description.
 ********************************************************************/
-void brdutilStartPositionCreate (brd_t *brd, brdCtrlInfo_t *info)
+void brdutilStartPositionCreate (brd_t *const brd, 
+                                 brdCtrlInfo_t *const info)
 {
   memset (brd, 0, sizeof(brd_t));
   memset (info, 0, sizeof (brdCtrlInfo_t));
@@ -66,7 +67,7 @@ void brdutilStartPositionCreate (brd_t *brd, brdCtrlInfo_t *info)
   brd->rc[1][6] = S_PAWN | S_WHITE;
   brd->rc[1][7] = S_PAWN | S_WHITE;
 
-    /* Starting position of black pieces.
+  /* Starting position of black pieces.
   */
   brd->rc[7][4] = S_KING | S_BLACK;
 
@@ -109,7 +110,7 @@ void brdutilBrdToFenConvert (
 {
   char skip;
   unsigned char p1;
-  char fen[16] = {0,'P','N','B','R','Q','K',0,0,'p','n','b','r','q','k',0};
+  const char fen[16] = {0,'P','N','B','R','Q','K',0,0,'p','n','b','r','q','k',0};
   int castle_count = 0;
   unsigned int next_char = 0;
 

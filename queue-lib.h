@@ -226,9 +226,9 @@ typedef struct
 **  0 - Success.
 ** -1 - Failure.
 */
-int bsdlicQueueInit (unsigned int max_private_queues,
-                   unsigned int max_shared_queues,
-                        char *queue_prefix);
+int bsdlicQueueInit (const unsigned int max_private_queues,
+                     const unsigned int max_shared_queues,
+                     const char *const queue_prefix);
 
 /* Create a new Queue.
 **
@@ -268,12 +268,12 @@ int bsdlicQueueInit (unsigned int max_private_queues,
 ** -1 - Error in the input parameters.
 ** -2 - Queue with the specified name already exists.
 */
-int bsdlicQueueCreate (bsdlicQueue_t *queue,
-                char *name,
-                unsigned int queue_size,
-                unsigned int shared,
-                unsigned int single_sender,
-                unsigned int single_receiver);
+int bsdlicQueueCreate (bsdlicQueue_t *const queue,
+                const char *const name,
+                const unsigned int queue_size,
+                const unsigned int shared,
+                const unsigned int single_sender,
+                const unsigned int single_receiver);
 
 /* Free all resources associated with the previously created Queue.
 **
@@ -292,7 +292,7 @@ int bsdlicQueueCreate (bsdlicQueue_t *queue,
 **  0 - Queue is destroyed successfully.
 ** -1 - Error.
 */
-int bsdlicQueueDestroy (bsdlicQueue_t *queue);
+int bsdlicQueueDestroy (bsdlicQueue_t *const queue);
 
 /* Send the specified message on the Queue. 
 ** If the free space in the queue is not enough to accommodate the message 
@@ -316,10 +316,10 @@ int bsdlicQueueDestroy (bsdlicQueue_t *queue);
 ** -3 - Invalid message size.
 ** -4 - Queue is full.
 */
-int bsdlicQueueSend (bsdlicQueue_t *queue, 
-                unsigned char *msg,
-                unsigned int  msg_size,
-                unsigned int  wait_ms);
+int bsdlicQueueSend (bsdlicQueue_t *const queue, 
+                const unsigned char *const msg,
+                const unsigned int  msg_size,
+                const unsigned int  wait_ms);
 
 /* Receive the next message from the queue.
 ** Multiple threads or processes can invoke this function on the same 
@@ -344,11 +344,11 @@ int bsdlicQueueSend (bsdlicQueue_t *queue,
 ** -1 - Error in input parameters.
 ** -2 - Timeout.
 */ 
-int bsdlicQueueReceive (bsdlicQueue_t *queue, 
-                unsigned char *msg,
+int bsdlicQueueReceive (bsdlicQueue_t *const queue, 
+                unsigned char *const msg,
                 unsigned int msg_buf_size,
-                unsigned int *msg_size,
-                unsigned int wait_ms);
+                unsigned int *const msg_size,
+                const unsigned int wait_ms);
 
 /* Get information about the queue.
 **
@@ -360,9 +360,9 @@ int bsdlicQueueReceive (bsdlicQueue_t *queue,
 **  0 - Success.
 ** -1 - Error in input parameters.
 */
-int bsdlicQueueInfoGet (bsdlicQueue_t *queue, 
-                bsdlicQueueInfo_t *info,
-                unsigned int  clear_stats);
+int bsdlicQueueInfoGet (bsdlicQueue_t *const queue, 
+                bsdlicQueueInfo_t *const info,
+                const unsigned int  clear_stats);
 
 /* This is a debug function displays the content of the Queue 
 ** control block. Optionally the function displays information about 
@@ -376,6 +376,7 @@ int bsdlicQueueInfoGet (bsdlicQueue_t *queue,
 **             1 - Show information about every queue.
 **
 */
-void bsdlicDebugQueueControlShow(unsigned int shared, unsigned int queue_info);
+void bsdlicDebugQueueControlShow(const unsigned int shared, 
+                                 const unsigned int queue_info);
 
 #endif /* QUEUE_LIB_H_INCLUDED */

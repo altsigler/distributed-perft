@@ -29,7 +29,6 @@
 #include "queue-lib.h"
 
 
-#include <stdio.h>
 
 /*********************************************************************
 ** Display status and statistic for specified ply number.
@@ -450,7 +449,7 @@ static bufferedPositionFile_t
 **
 ******************************************************************************/
 static plyPositionEntry_t *
-     bufferedPositionFileReadUpdate (bufferedPositionFile_t *pf)
+     bufferedPositionFileReadUpdate (bufferedPositionFile_t *const pf)
 {
  if (pf->current_position_index < pf->max_position_index)
  {
@@ -500,9 +499,8 @@ static plyPositionEntry_t *
 ** Finish updating the position file and free all resources.
 **
 ******************************************************************************/
-__attribute__((unused))
 static void
-     bufferedPositionFileReadUpdateFinish (bufferedPositionFile_t *pf)
+     bufferedPositionFileReadUpdateFinish (bufferedPositionFile_t *const pf)
 {
  /* Wait for asyc task to finish.
  */
@@ -577,7 +575,7 @@ static void
 ** then the caller must handle mutual exclusion.
 **
 ******************************************************************************/
-static bufferedFile_t bufferedFileWriteStart (const char *file_name, 
+static bufferedFile_t bufferedFileWriteStart (const char *const file_name, 
                                     const unsigned long long buffer_size_in_bytes,
                                     const unsigned long long element_size_in_bytes)
 {
@@ -838,7 +836,7 @@ static void brdDbCreate(void)
 static unsigned int brdDbPlyDepthGet(void)
 {
   DIR *dir;
-  struct dirent *entry;
+  const struct dirent *entry;
 
   dir = opendir (POSITION_DB_DIRECTORY);
   if (0 == dir)
@@ -911,8 +909,8 @@ static void brdPack (const brd_t* const brd,
 **
 ** Return Values:
 ******************************************************************************/
-static void brdUnpack (brd_t* const brd, 
-                       const unsigned char * const input_position)
+static void brdUnpack (brd_t *const brd, 
+                       const unsigned char *const input_position)
 {
   const unaligned_unsigned_long_long_t  *const position = 
                             (unaligned_unsigned_long_long_t *) input_position;
@@ -1012,7 +1010,7 @@ static void * parallelSortThread (void *arg)
 /******************************************************************
 ** Create sort threads.
 ******************************************************************/
-static void sortThreadsCreate (sortParms_t *sort_parms,
+static void sortThreadsCreate (sortParms_t *const sort_parms,
                           brdDb_t *const brd_db, 
                           const unsigned long long num_elements,
                           const size_t element_size,
@@ -1069,9 +1067,9 @@ static void * generateSortedBlockFile (void *arg)
 {
  (void) pthread_setname_np(pthread_self(), "mcp-block-write"); 
 
-  sortBlockCtrl_t *sort_block_ctrl = arg;
+  sortBlockCtrl_t *const sort_block_ctrl = arg;
   const char *const file_name = sort_block_ctrl->file_name;
-  sortParms_t *sort_parms = sort_block_ctrl->sort_parms;
+  sortParms_t *const sort_parms = sort_block_ctrl->sort_parms;
   const unsigned long long num_elements = sort_block_ctrl->num_elements;
   const size_t element_size = sort_block_ctrl->element_size;
   const unsigned int entry_type = sort_block_ctrl->entry_type;
@@ -1104,7 +1102,7 @@ static void * generateSortedBlockFile (void *arg)
     memset (smallest_element, 0xff, element_size);
     unsigned int min_position_stream = 0;
     unsigned int no_elements_found = 1;
-    unsigned char *smallest_block = 0;
+    const unsigned char *smallest_block = 0;
 
     for (unsigned int j = 0; j < NUM_SORT_THREADS; j++)
     {
@@ -1163,7 +1161,7 @@ static void * generateSortedBlockFile (void *arg)
       ** For move redocrds instead of looking for duplicates, which don't exist, we 
       ** look for sequential records.
       */
-      unsigned char *next_block = sort_parms[min_position_stream].block +
+      const unsigned char *const next_block = sort_parms[min_position_stream].block +
                       (sort_block_index[min_position_stream] * element_size);
 
       const int dup_val = (0 == entry_type)?
@@ -1198,7 +1196,7 @@ static void parallelSort (const char *const file_name,
                           const unsigned long long num_elements,
                           const size_t element_size,
                           const unsigned int entry_type,
-                          unsigned int last_block)
+                          const unsigned int last_block)
 {
 
   sortParms_t sort_parms[NUM_SORT_THREADS];
@@ -1464,7 +1462,7 @@ static unsigned int  mergeBlockFromFileRead (mergeBlock_t *const merge_entry)
   merge_entry->buffer_index = 0;
 
   const unsigned long long read_request_size = merge_entry->max_elements_in_block * merge_entry->element_size;
-  unsigned char *buffer = merge_entry->buffer;
+  unsigned char *const buffer = merge_entry->buffer;
 
   const ssize_t bytes_read = read (merge_entry->fd, buffer, read_request_size);
   if (bytes_read < 0)
@@ -1601,14 +1599,6 @@ static void * parallel_merge (void *arg)
   mergeBlock_t *const sort_table = malloc (merge_stream->num_merge_blocks * sizeof(mergeBlock_t));
   assert (sort_table);
     
-#if 0 // HACK
-  printf ("num_merge_blocks:%u file_prefix:%s first_merge_block:%u num_merge_streams:%u\n", 
-                merge_stream->num_merge_blocks, 
-                merge_stream->file_prefix,
-                merge_stream->first_merge_block,
-                merge_stream->num_merge_streams);
- #endif
-
   mergeBlockReadInit (sort_table, 
                       merge_stream->read_sort_block_size,
                       merge_stream->num_merge_streams,
@@ -1710,7 +1700,7 @@ static void * parallel_merge (void *arg)
         */
         break;
       }
-      unsigned char *dup_element = &msg[merge_stream->element_size * (element_index + 1)];
+      unsigned char *const dup_element = &msg[merge_stream->element_size * (element_index + 1)];
       memcpy (dup_element, next_potential_dup, sizeof(last_entry));
       element_index++;
       if (element_index == MAX_ELEMENTS_IN_MESSAGE)
@@ -1786,7 +1776,7 @@ static unsigned int parallelMergeBlockReadInit (parallelMergeBlock_t *const merg
                                 const unsigned long long element_size,
                                 const char *const file_prefix,
                                 const unsigned int trim_needed,
-                                unsigned int entry_type) 
+                                const unsigned int entry_type) 
 {
   const unsigned int num_merge_threads = ((num_blocks / 2) >= MAX_MERGE_THREADS)?MAX_MERGE_THREADS:
                                      (0 == (num_blocks / 2))?1:
@@ -1954,7 +1944,7 @@ static void *parallelMergeBlockNextGet (parallelMergeBlock_t *const merge_stream
 
   /* Point the message that needs to be returned to caller.
   */
-  unsigned char *msg = &merge_entry->last_received_message[merge_entry->element_size * (merge_entry->element_index + 1)];
+  unsigned char *const msg = &merge_entry->last_received_message[merge_entry->element_size * (merge_entry->element_index + 1)];
 
   /* If this entry is to be removed then clear the last_received_message_present flag.
   */
@@ -1982,7 +1972,7 @@ static void * brd_db_generate (void *arg)
   void **ch_arg = (void **) arg;
   brdDb_t *const board_db = ch_arg[0];
   const unsigned int ply_number = *(unsigned int *) ch_arg[1]; 
-  brdGenThreadStatus_t *gen_status = (brdGenThreadStatus_t *) ch_arg[2];
+  brdGenThreadStatus_t *const gen_status = (brdGenThreadStatus_t *) ch_arg[2];
   brd_t brd; 
 
   bytebrdMove_t dest[MAX_BRD_MOVES];
@@ -2382,14 +2372,6 @@ static void * brd_db_generate (void *arg)
 /******************************************************************************
 ** Generate the board database from the given position.
 ** The assumption is that the start position is legal.
-** Note that the database may run out of resources before reaching the 
-** requested number of plies. 
-**
-** board_db - Board Database.
-** brd - Initial Position
-** info - Initial Position Info.
-** max_plies - Maximum plies to generate in the board dtabase.
-** perft - Perft mode enabled.
 **
 ** Return Values:
 ******************************************************************************/
@@ -2435,7 +2417,6 @@ void brdDbGenerate(
   }
 
   const unsigned long long total_ram = (unsigned long long) mem_info.totalram * mem_info.mem_unit;
-//  const unsigned long long total_ram = 16LLU * 1024LLU * 1024LLU * 1024LLU; // HACK
 
   /* Use one third of physical memory for the sort block. 
   ** We use two sort blocks. While one block is populated and sorted, 
@@ -2495,14 +2476,13 @@ void brdDbGenerate(
   board_db.sort_block_move = board_db.sort_block[board_db.active_sort_block];
   board_db.max_sortblock_moves = sort_block_size / sizeof(sortBlockMoveEntry_t);
 
-  /* Use one third of memory when reading and merging sort block files.
+  /* Use one quarter of memory when reading and merging sort block files.
   ** This is just the suggested size. The allocated memory may be smaller when there
   ** are only a few merge blocks. The allocated memory may be larger if there are
   ** a lot of merge block files because each merge file requires at least 163,840 byte
   ** read buffer.
   */
   board_db.read_sort_block_size = total_ram / 4;
-//  printf (">>>board_db.read_sort_block_size:%'llu\n", board_db.read_sort_block_size); // HACK
 
   /* Start the board generator thread for each ply.
   ** The code exits when there are no more moves to be 
@@ -3193,7 +3173,7 @@ void brdDbCount (const char *const workload_file)
 /********************************************************************
 ** Get the number of positions in the specified ply.
 ********************************************************************/
-static unsigned long long brdPlyNumPositionsGet (unsigned int ply)
+static unsigned long long brdPlyNumPositionsGet (const unsigned int ply)
 {
   char buf[1024];
   sprintf (buf, "%s%u_positions", 
@@ -3396,13 +3376,6 @@ void brdDbCountSetup (const unsigned int depth,
 
      start_workload_number += num_workloads;
 
-#if 0 // HACK
-     printf ("depth:%u workload_depth:%u split_factor:%u workload_factor:%u num_workloads:%'llu start:%'llu end:%'llu\n",
-               workload_header.depth, workload_header.workload_depth, workload_header.split_factor,
-               workload_header.workload_factor, workload_header.num_workloads,
-               workload_header.start_workload_number, workload_header.end_workload_number);
-#endif
-
      /* Create the workload file.
      */
      char file_name[1024];
@@ -3443,13 +3416,6 @@ static void brdDbLastPlyMovesCount (const unsigned int search_depth,
 {
   const unsigned long long num_boards_in_ply = brdPlyNumPositionsGet (search_depth - 1);
   aggregate->total_workloads = num_boards_in_ply;
-
-#if 0 // HACK
-  printf ("%s %d - search_depth:%u num_board_in_ply:%'llu\n",
-                    __FUNCTION__, __LINE__,
-                    search_depth, 
-                    num_boards_in_ply);
-#endif
 
 
   bufferedPositionFile_t pf = bufferedPositionFileReadUpdateStart(
@@ -3503,12 +3469,6 @@ static void brdDbDeepSearchAggregate (
   unsigned long long move_element_index = 0;
   unsigned long long move_elements_in_buffer = 0;
 
-#if 0 // HACK
-  printf ("%s %d - position_db_depth:%u num_board_in_ply:%'llu\n",
-                    __FUNCTION__, __LINE__,
-                    position_db_depth,
-                    num_boards_in_ply);
-#endif
 
   bufferedPositionFile_t pf = bufferedPositionFileReadUpdateStart(
                                         position_db_depth - 1,
@@ -3621,13 +3581,6 @@ static void brdDbPositionTreeAggregate (const unsigned int search_depth,
                                         (unsigned int) ply_number,
                                         40'000'000,
                                         0, 0);
-#if 1 // HACK
-    printf ("%s %d - search_depth:%u position_db_depth:%u ply_number:%d num_board_in_ply:%'llu\n",
-                    __FUNCTION__, __LINE__,
-                    search_depth, position_db_depth,
-                    ply_number,
-                    num_boards_in_ply);
-#endif
     for (unsigned long long i = 0; i < num_boards_in_ply; i++)
     {
       position_count_space[ply_number][i] = 0;
@@ -3700,7 +3653,7 @@ static void * brd_db_aggregate (void *arg)
 {
  (void) pthread_setname_np(pthread_self(), "mcp-aggregate"); 
 
-  aggregateThreadStatus_t *aggregate = arg;
+  aggregateThreadStatus_t *const aggregate = arg;
   unsigned int *depth = aggregate->depth;
   unsigned _BitInt(128) *perft_result = aggregate->perft_result;
   unsigned _BitInt(128) *ply1_perft_result = aggregate->ply1_perft_result;
@@ -3708,7 +3661,7 @@ static void * brd_db_aggregate (void *arg)
 
 
   DIR *dir;
-  struct dirent *entry;
+  const struct dirent *entry;
 
   dir = opendir (DEEP_SEARCH_RESULT_DIR);
   if (0 == dir)
@@ -3908,11 +3861,6 @@ static void * brd_db_aggregate (void *arg)
         unsigned long long w_index = workload.start_workload_number  
                                              + (bytes_read / sizeof(unsigned long long));
                                              
- #if 0 // HACK
-        printf ("bytes_read:%'llu read_request_size:%'llu Next Index:%'llu\n", 
-                    bytes_read, read_request_size, w_index); 
- #endif
-
         constexpr unsigned long long max_results_to_read = 100'000;
         unsigned long long result_buffer[max_results_to_read];
 

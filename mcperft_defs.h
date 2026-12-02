@@ -547,11 +547,6 @@ typedef struct
 /******************************************************************************
 ** Generate the board database from the given position.
 ** The assumption is that the start position is legal.
-** Note that the database may run out of resources before reaching the 
-** requested number of plies. 
-**
-** brd - Initial Position
-** info - Initial Position Info.
 **
 ** Return Values:
 ******************************************************************************/

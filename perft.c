@@ -12,9 +12,7 @@
 #include <assert.h>
 #include <locale.h>
 #include <pthread.h>
-#ifdef __linux__
 #include <sys/mman.h>
-#endif
 
 #include "bytebrd_api.h"
 

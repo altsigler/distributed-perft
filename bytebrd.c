@@ -35,9 +35,6 @@ static unsigned long long sysUpTimeMillisecondsGet(void)
   rc = clock_gettime (CLOCK_MONOTONIC, &time);
   assert (rc == 0);
 
-
-
-
   time_ms = (unsigned long long) time.tv_sec * 1000;
   time_ms += (unsigned long long) (time.tv_nsec / 1000000);
 
@@ -148,8 +145,8 @@ static unsigned long long movesRapidFind(
 static void searchSetup (const brd_t *const brd,
                          const brdCtrlInfo_t *const info,
                          bitBrd_t *restrict bit_brd,
-                         castleEligibility_t *castle_eligibility,
-                         unsigned int *en_passant_eligible_pawn)
+                         castleEligibility_t *const castle_eligibility,
+                         unsigned int *const en_passant_eligible_pawn)
 {
   /* Set up the bit board.
   */
@@ -327,8 +324,8 @@ void bytebrdUtilMoveMake (
                    const brdCtrlInfo_t *const info,
                    brdCtrlInfo_t *const next_info)
 {
-  unsigned char p1 = move->moved_piece;
-  unsigned char p2 = move->captured_piece;
+  const unsigned char p1 = move->moved_piece;
+  const unsigned char p2 = move->captured_piece;
 
   /* Generate the next_info flags for the new position.
   */

@@ -80,7 +80,8 @@ typedef struct
 ** brd - (output) 8x8 chess board. 
 ** info - (output) Additional game description.
 ********************************************************************/
-void brdutilStartPositionCreate (brd_t *brd, brdCtrlInfo_t *info);
+void brdutilStartPositionCreate (brd_t *const brd, 
+                                 brdCtrlInfo_t *const info);
 
 
 /********************************************************************
