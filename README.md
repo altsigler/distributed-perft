@@ -6,10 +6,10 @@ a specified position to specified number of plies.
 This project focuses only on counting the chess moves. This project is not 
 a chess engine.
 
-There are three perft tools included in the project.
-mcperft - Distributed Multi Core Perft Application.
-scperft - Single core perft with position caching.
-perft - Single core perft without position caching.
+There are three perft tools included in the project.  
+mcperft - Distributed Multi Core Perft Application.  
+scperft - Single core perft with position caching.  
+perft - Single core perft without position caching.  
 
 To compile these tools run the "make" command in the root directory of the project.
 The executables mcperft, scperft, and perft are generated in the root directory optimized for the hardware
@@ -40,15 +40,16 @@ Invoking this command without any parameters runs several canned tests.
 The "scperft" command is used for testing move selection logic with position caching. Additionally, invoking
 the "scperft" command without any arguments invokes a very limited UCI interface which is intended for interacting
 with perft performance measurement utilities. The following UCI commands are supported:
-quit - Exit UCI mode.
-uci - Display program name and author.
-isready - Print out "  readyok"
-go perft <n> - Performs perft operation of specified depth and displays result. 
-               Example Usage: go perft 7
-position fen <fen> - Sets start position to specified FEN. Note that the FEN is not in quotes. 
-                     Example usage: position fen 6k1/1p3ppp/p3p3/3p4/1P6/P6P/1P3PP1/6K1 w - - 0 1 
-setoption name CacheEnable value 1 - Enable position caching, which is the default.
-setoption name CacheEnable value 0 - Disable position caching.
+
+quit - Exit UCI mode.  
+uci - Display program name and author.  
+isready - Print out "  readyok"  
+go perft <n> - Performs perft operation of specified depth and displays result.   
+               Example Usage: go perft 7  
+position fen <fen> - Sets start position to specified FEN. Note that the FEN is not in quotes.   
+                     Example usage: position fen 6k1/1p3ppp/p3p3/3p4/1P6/P6P/1P3PP1/6K1 w - - 0 1   
+setoption name CacheEnable value 1 - Enable position caching, which is the default.  
+setoption name CacheEnable value 0 - Disable position caching.  
 
 # Distributed Perft 
 
@@ -158,11 +159,13 @@ database of depth 8 the single core search is depth 2.
 
 I recommend experimenting with smaller databases before trying to create depth 11 database. 
 For example to create depth 8 database for the standard starting position use the command:
-./mcperft create-db 8
+
+./mcperft create-db 8  
 
 To create a database for non-default starting position specify the position in FEN format 
 in quotes. For example:
-./mcperft create-db 7 "r3k2r/p1ppqpb1/bn2pnp1/3PN3/1p2P3/2N2Q1p/PPPBBPPP/R3K2R w KQkq - 0 1"
+
+./mcperft create-db 7 "r3k2r/p1ppqpb1/bn2pnp1/3PN3/1p2P3/2N2Q1p/PPPBBPPP/R3K2R w KQkq - 0 1"  
 
 The mcperft application prints out status for each depth level indicating the number of unique 
 and duplicate positions, as well as the time it took to create the database for that depth.
@@ -329,9 +332,10 @@ the Intel C compiler. The best performance is achieved with Intel C, followed by
 performance. 
 
 As an example, the "perft 7" computation on 5GHZ machine performs as follows on the three different compilers:
-- 512ms - icx 2026.2.1
-- 558ms - clang 21.1.8
-- 699ms - gcc 15.2.0
+
+- 512ms - icx 2026.2.1  
+- 558ms - clang 21.1.8  
+- 699ms - gcc 15.2.0  
 
 The perft is a stand-alone application that uses all the move counting features described above except position caching.
 The compilation flags affecting performance are "-march=native -O3".
