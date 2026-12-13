@@ -44,9 +44,9 @@ with perft performance measurement utilities. The following UCI commands are sup
 quit - Exit UCI mode.  
 uci - Display program name and author.  
 isready - Print out "  readyok"  
-go perft <n> - Performs perft operation of specified depth and displays result.   
+go perft &lt;n&gt; - Performs perft operation of specified depth and displays result.   
                Example Usage: go perft 7  
-position fen <fen> - Sets start position to specified FEN. Note that the FEN is not in quotes.   
+position fen &lt;fen&gt; - Sets start position to specified FEN. Note that the FEN is not in quotes.   
                      Example usage: position fen 6k1/1p3ppp/p3p3/3p4/1P6/P6P/1P3PP1/6K1 w - - 0 1   
 setoption name CacheEnable value 1 - Enable position caching, which is the default.  
 setoption name CacheEnable value 0 - Disable position caching.  
@@ -174,19 +174,19 @@ message every 60 seconds indicating which phase of the database creation it is w
 and the percentage completion value for that phase.
 
 The position database is created in three phases. 
-First, generate positions for the current ply and presort them into block files. These file are stored in board-db directory.
-Second, merge the pre-sorted position files into the positions database file while removing duplicate position and creating and pre-sorting move files.
-Third, merge the pre-sorted move files into the final sorted move file.
+First, generate positions for the current ply and presort them into block files. These files are stored in board-db directory.
+Second, merge the presorted position files into the positions database file while removing duplicate position and creating and presorting move files.
+Third, merge the presorted move files into the final sorted move file.
 
-The database creation can NOT handle interruptions such as power failures on ctrl-C to the mcperft application.
-If the database creation is interrupted then it needs to be re-started from the beginning. 
+The database creation can NOT handle interruptions such as power failures or ctrl-C to the mcperft application.
+If the database creation is interrupted then it needs to be restarted from the beginning. 
 It may be wise to connect the PC and disk array to a UPS while creating the database, so that at least short power
 disruptions don't interrupt the database creation.
 
 ### Generate the workload files
 The second stage generates one or more workload files which can be used to distribute the work of 
 counting moves to multiple computers. In this stage is also when the perft depth is specified.
-The workload file generation is done using the "./mcperft count-setup <depth> [split]" command. 
+The workload file generation is done using the "./mcperft count-setup &lt;depth&gt; [split]" command. 
 For example, to split the workload into 10 parts for "perft 13" use the command "./mcperft count-setup 13 10".
 
 The workload files are named "workload_1" to "workload_10" and reside in the board-db/workload-files directory. If the number 
