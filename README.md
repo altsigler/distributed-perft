@@ -204,16 +204,16 @@ For testing distributed move counting, the workload_n files can be copied manual
 The workload files must be placed in the board-db/workload-files directory on the move counting machines
 in order for the ./mcperft application to use them.
 
-In a special case when the requested perft depth is less than or equal to the position database ply depth then only one workload file
+In a special case if the requested perft depth is less than or equal to the position database ply depth then only one workload file
 "workload_1" is generated. The workload cannot be split up for the small perft depths. In the above example 
 depths 1 through 8 cannot be split up into multiple workload files. 
 
-Please be aware that the "./mcperft count-setup" command automatically deletes and re-creates the "board-db/workload-files
+Please be aware that the "./mcperft count-setup" command automatically deletes and recreates the "board-db/workload-files
 and "board-db/result-files" directories. The "result-files" is where the move counting results are kept. It is prudent to move result
 files that you want to keep away from the working directory where the "./mcperft" is running.
 
-Even if you plan to use a single machine to count moves, it may still be prudent to split up the work into multiple
-workload files. When a counting is done on a workload file, the results file can be moved to a different disk for 
+Even if you plan to use a single machine to count moves, it may still be a good idea to split up the work into multiple
+workload files. When move counting is finished on a workload file, the results file can be moved to a different disk for 
 safe keeping. This is particularly important for RAID0 arrays, since a failure of a single disk in the array invalidates
 the whole RAID0 partition. It would be frustrating to lose all data after several months of work.
 
@@ -238,8 +238,7 @@ workload file number.
 The "./mcperft count" command uses every existing core on the computer to run the move counting algorithm. 
 
 The single-core move counting algorithm is fast. There are two stand-alone executables called "perft" and "scperft" 
-which link with the same move counting code and can be used to experiment with the move counting algorithm. These
-applications are described in the chapter "Other tools included in the project"
+which link with the same move counting code and can be used to experiment with the move counting algorithm. 
 
 The move counting code incorporates the following features:
 #### Bit Boards
@@ -247,11 +246,11 @@ The chessboard is represented as twelve 8-byte integers. Each integer contains a
 one color. For example all white pawns are represented by one integer with 8 bits set to one in the initial starting position.
 The bit position corresponds to the location of the piece on the board. 
 
-The bit board representation enable very fast board modifications to reflect moves. For moves which don't involve capture,
-castle, or promotion a single xor operation is to modify the board to reflect the new position. 
+The bit board representation enables very fast board modifications to reflect moves. For moves which don't involve capture,
+castle, or promotion only a single XOR operation is needed to modify the board to reflect the new position. 
 
 The bit board representation enables very fast move counting for pawns. For example to find which pawns can move 
-forward one square the pawn piece mask can be shifted 8 bits to the left and anded with the bit mask of all existing pieces.
+forward one square the pawn piece mask can be shifted 8 bits to the left and ANDed with the bit mask of all existing pieces.
 
 Other operations, such as counting moves for bishops, rooks, and queens are made simple and fast with bit boards.
 
@@ -266,7 +265,7 @@ The pext instruction is also used for testing which opponent bishops, rooks and 
 
 #### BMI, POPCNT 
 The move counting code makes use of x86 bit manipulation instructions to perform various bit operations. 
-These instructions are faster than performing similar operations using logic shifts, ands, ors, and xors.
+These instructions are faster than performing similar operations using logic shifts, ANDs, ORs, and XORs.
 
 The following instructions are used directly by the code via the Intel intrinsic functions:
 tzcnt, popcount, blsr, blsi.
@@ -343,12 +342,12 @@ The compilation flags affecting performance are "-march=native -O3".
 The Intel C compiler (icx) is based on clang, so it benefits from the performance advantages that clang has over gcc.
 Most of the functions in the move counting code path are defined with the attribute "always_inline". 
 During code development I observed that clang seems to do a better job than gcc with optimization when all functions are
-in-lined. 
+inlined. 
 
-The reason for in-lining most functions is to remove the function call overhead and also to leverage the C compiler
-optimization when in-lined function parameters are defined as compile-time constants. 
+The reason for inlining most functions is to remove the function call overhead and also to leverage the C compiler
+optimization when inlined function parameters are defined as compile-time constants. 
 For example an "if (whose_move == WHITE)" statement
-inside an in-lined function is optimized out when the in-lined function is called with whose_move parameter set to 
+inside an inlined function is optimized out when the inlined function is called with whose_move parameter set to 
 WHITE at compile time. This optimization feature is somewhat analogous to function templates in C++ and is used
 extensively in the code allowing the same function to be reused very efficiently in different places with 
 different compile time parameters.
